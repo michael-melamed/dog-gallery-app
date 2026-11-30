@@ -5,13 +5,39 @@
  */
 
 import express from "express";
+import User from "../models/User.js";
 
 const router = express.Router();
 
-// נתיב התחברות: בשכבה 2 יחפש משתמש לפי username ואם אינו קיים ייצור אותו אוטומטית
-router.post("/login", (req, res) => {
-  // [LAYER 2] חפש משתמש לפי req.body.username או צור חדש ב-User.findOne / User.create
-  res.status(501).json({ message: "TODO [LAYER 2]: POST /api/users/login not implemented yet" });
+// נתיב התחברות והרשמה אוטומטית: מחפש משתמש לפי username ואם אינו קיים יוצר אותו במסד הנתונים
+router.post("/login", async (req, res) => {
+  try {
+    const rawUsername = req.body?.username;
+    if (typeof rawUsername !== "string" || !rawUsername.trim()) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    const username = rawUsername.trim();
+
+    // בודקים אם המשתמש כבר קיים כדי להתחבר אליו במקום ליצור כפילות
+    let user = await User.findOne({ username });
+    let statusCode = 200;
+
+    // אם המשתמש אינו קיים, יוצרים אותו אוטומטית (הרשמה ללא סיסמה בשלב זה)
+    if (!user) {
+      user = await User.create({ username });
+      statusCode = 201;
+    }
+
+    return res.status(statusCode).json({
+      _id: user._id,
+      username: user.username,
+      profilePicture: user.profilePicture,
+    });
+  } catch (error) {
+    console.error("Login error:", error.message);
+    return res.status(500).json({ message: "Server error during login" });
+  }
 });
 
 // נתיב שליפת כל המשתמשים עבור עמוד הקהילה (/users)
