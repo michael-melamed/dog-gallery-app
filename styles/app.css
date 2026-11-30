@@ -1,0 +1,120 @@
+/*
+ * בעלים: חבר צוות 3 (Frontend Social & Profile)
+ * תפקיד הקובץ: עיצוב בסיסי ונקי לפריסת האתר (תפריט עליון, תפריט צד בגלריה וגריד תמונות).
+ * קשרים: מיובא גלובלית ב-client/src/main.jsx ומשמש את כל הקומפוננטות והעמודים.
+ */
+
+/* איפוס בסיסי לשמירה על פריסה אחידה בין דפדפנים */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+/* פריסת התפריט העליון המשותף לכל הנתיבים */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 16px;
+}
+
+.navbar-links a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.navbar-links a:hover {
+  color: #ffffff;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* פריסת עמוד הגלריה: תפריט גזעים משמאל ותוכן התמונות מימין */
+.gallery-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.breed-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.breed-sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.breed-sidebar li {
+  margin-bottom: 8px;
+}
+
+.breed-sidebar a {
+  color: #334155;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+
+.breed-sidebar a.active-breed {
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.gallery-content {
+  flex: 1;
+}
+
+/* גריד רספונסיבי עבור כרטיסי תמונות הכלבים */
+.dog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* עיצוב שלד בסיסי לכרטיס תמונת כלב */
+.dog-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.dog-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.dog-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* [LAYER 3] כאן נוסיף עיצוב לכרטיסי משתמשים, תמונות פרופיל עגולות וכפתורי לייק/פרופיל */
