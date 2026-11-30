@@ -5,7 +5,7 @@
  */
 
 import { useParams } from "react-router-dom";
-import BreedSidebar from "../BreedSidebar.jsx";
+import BreedSidebar from "../components/BreedSidebar";
 
 // קורא את שם הגזע מהכתובת (URL) ומציג את פריסת הגלריה עם תפריט הצד
 export default function GalleryPage({ currentUser }) {
