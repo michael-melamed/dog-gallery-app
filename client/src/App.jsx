@@ -12,18 +12,33 @@ import GalleryPage from "./pages/GalleryPage.jsx";
 import FavoritesPage from "./pages/FavoritesPage.jsx";
 import UsersPage from "./pages/UsersPage.jsx";
 import UserFavoritesPage from "./pages/UserFavoritesPage.jsx";
+import { loginUser } from "./services/api.js";
 
 // מחזיקה את currentUser במקום המרכזי ביותר כדי שכל העמודים וה-Navbar יוכלו לקרוא אותו
 export default function App() {
   // זהות המשתמש המחובר חייבת להישמר ב-state בתוך App (null כאשר אין משתמש מחובר)
   const [currentUser, setCurrentUser] = useState(null);
 
-  // [LAYER 2] כאן נוסיף פונקציות handleLogin ו-handleLogout שמתקשרות עם api.js ומעדכנות את currentUser
+  // מבצע התחברות (או הרשמה אוטומטית) דרך השרת ושומר את המשתמש המוחזר ב-state
+  const handleLogin = async (username) => {
+    const user = await loginUser(username);
+    setCurrentUser(user);
+    return user;
+  };
+
+  // מנתק את המשתמש המחובר על ידי איפוס currentUser ל-null
+  const handleLogout = () => {
+    setCurrentUser(null);
+  };
 
   return (
     <BrowserRouter>
-      {/* התפריט העליון מוצג מעל כל הנתיבים באתר */}
-      <Navbar currentUser={currentUser} setCurrentUser={setCurrentUser} />
+      {/* התפריט העליון מוצג מעל כל הנתיבים באתר ומקבל את פונקציות ההתחברות/התנתקות */}
+      <Navbar
+        currentUser={currentUser}
+        onLogin={handleLogin}
+        onLogout={handleLogout}
+      />
 
       <main className="page-container">
         <Routes>

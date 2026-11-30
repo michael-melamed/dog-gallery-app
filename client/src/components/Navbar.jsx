@@ -1,15 +1,39 @@
 /*
  * בעלים: חבר צוות 2 (Frontend Core & Gallery)
  * תפקיד הקובץ: תפריט הניווט העליון הקבוע לכל הנתיבים ואזור ההתחברות/התנתקות.
- * קשרים: מוצג בתוך App.jsx ומקבל ממנו את currentUser ו-setCurrentUser כ-props.
+ * קשרים: מוצג בתוך App.jsx ומקבל ממנו את currentUser, onLogin ו-onLogout כ-props.
  */
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
-// מציג קישורי ניווט לכל עמודי האתר ובשכבה 2 ינהל גם את טופס ההתחברות/כפתור ההתנתקות
-export default function Navbar({ currentUser, setCurrentUser }) {
-  // [LAYER 2] הוסף כאן useState עבור שדה הקלט username וחבר ל-loginUser מ-services/api.js
-  void setCurrentUser;
+// מציג קישורי ניווט לכל עמודי האתר ומנהל את טופס ההתחברות המקומי או כפתור ההתנתקות
+export default function Navbar({ currentUser, onLogin, onLogout }) {
+  // state מקומי עבור שדה שם המשתמש, מצב טעינה והודעת שגיאה של טופס ההתחברות
+  const [username, setUsername] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  // שולח את שם המשתמש אל onLogin ב-App.jsx ומאפס את השדה לאחר התחברות מוצלחת
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const trimmed = username.trim();
+    if (!trimmed) {
+      setError("Enter a username");
+      return;
+    }
+
+    setError("");
+    setIsSubmitting(true);
+    try {
+      await onLogin(trimmed);
+      setUsername("");
+    } catch (err) {
+      setError(err.message || "Login failed");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <header className="navbar">
@@ -20,12 +44,35 @@ export default function Navbar({ currentUser, setCurrentUser }) {
         <Link to="/users">Users</Link>
       </nav>
 
-      {/* אזור ההתחברות: בשכבה 1 מוצג מציין מקום בלבד עד לחיבור ה-API בשכבה 2 */}
+      {/* אזור ההתחברות: מתחלף אוטומטית בין טופס התחברות לבין ברכת שלום וכפתור התנתקות */}
       <div className="navbar-auth">
         {currentUser ? (
-          <span>Logged in as {currentUser.username} (Logout TODO [LAYER 2])</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <span>Hello, {currentUser.username}</span>
+            <button type="button" onClick={onLogout}>
+              Logout
+            </button>
+          </div>
         ) : (
-          <span>[LAYER 2: Username input + Login button]</span>
+          <form
+            onSubmit={handleSubmit}
+            style={{ display: "flex", alignItems: "center", gap: "8px" }}
+          >
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              disabled={isSubmitting}
+              aria-label="Username"
+            />
+            <button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Logging in..." : "Login"}
+            </button>
+            {error && (
+              <span style={{ color: "#fca5a5", fontSize: "0.85rem" }}>{error}</span>
+            )}
+          </form>
         )}
       </div>
     </header>

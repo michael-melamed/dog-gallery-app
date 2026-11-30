@@ -1,35 +1,48 @@
 /*
  * בעלים: חבר צוות 2 (Frontend Core & Gallery)
  * תפקיד הקובץ: מרכז את כל קריאות הרשת של צד הלקוח — הן לשרת המקומי (Backend) והן ל-Dog CEO API.
- * קשרים: ישמש את App.jsx, Navbar.jsx, BreedSidebar.jsx, GalleryPage.jsx ואת עמודי חבר צוות 3 בשכבות הבאות.
+ * קשרים: משמש את App.jsx, Navbar.jsx, BreedSidebar.jsx, GalleryPage.jsx ואת עמודי חבר צוות 3 בשכבות הבאות.
  */
 
 // כתובות הבסיס של השרת שלנו ושל ה-API החיצוני כדי למנוע חזרה על URL-ים בכל קומפוננטה
 export const API_BASE_URL = "http://localhost:5000/api";
 export const DOG_API_BASE_URL = "https://dog.ceo/api";
 
-// --- Dog CEO API Stubs ---
+// פונקציית עזר המוודאת שהבקשה הצליחה (res.ok) וזורקת שגיאה קריאה אם השרת החזיר שגיאה
+async function parseJsonResponse(res, fallbackMessage) {
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.message || fallbackMessage);
+  }
+  return data;
+}
 
-// שולף את רשימת כל גזעי הכלבים עבור התפריט הצידי (BreedSidebar)
+// --- Dog CEO API ---
+
+// שולף את רשימת כל גזעי הכלבים הראשיים וממיין אותם אלפביתית עבור BreedSidebar
 export async function fetchAllBreeds() {
-  // [LAYER 2] בצע fetch אל `${DOG_API_BASE_URL}/breeds/list/all` והחזר מערך שמות גזעים
-  return [];
+  const res = await fetch(`${DOG_API_BASE_URL}/breeds/list/all`);
+  const data = await parseJsonResponse(res, "Failed to load dog breeds");
+  return Object.keys(data.message || {}).sort();
 }
 
-// שולף תמונות של כלבים עבור גזע ספציפי (GalleryPage)
+// שולף 12 תמונות אקראיות של כלבים עבור הגזע שנבחר ב-GalleryPage
 export async function fetchDogsByBreed(breed) {
-  // [LAYER 2] בצע fetch אל `${DOG_API_BASE_URL}/breed/${breed}/images` והחזר מערך URL-ים
-  void breed;
-  return [];
+  const res = await fetch(`${DOG_API_BASE_URL}/breed/${encodeURIComponent(breed)}/images/random/12`);
+  const data = await parseJsonResponse(res, `Failed to load photos for breed "${breed}"`);
+  return Array.isArray(data.message) ? data.message : [];
 }
 
-// --- Backend Users API Stubs ---
+// --- Backend Users API ---
 
 // מתחבר עם שם משתמש (או יוצר משתמש חדש אוטומטית בשרת אם אינו קיים)
 export async function loginUser(username) {
-  // [LAYER 2] שלח POST אל `${API_BASE_URL}/users/login` עם `{ username }`
-  void username;
-  return null;
+  const res = await fetch(`${API_BASE_URL}/users/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username }),
+  });
+  return parseJsonResponse(res, "Login failed");
 }
 
 // שולף את רשימת כל המשתמשים עבור עמוד הקהילה (/users)
@@ -53,19 +66,20 @@ export async function updateProfilePicture(userId, profilePicture) {
   return null;
 }
 
-// --- Backend Favorites API Stubs ---
+// --- Backend Favorites API ---
 
-// שולף את כל התמונות שאהב משתמש מסוים
+// שולף את כל התמונות שאהב משתמש מסוים מהשרת המקומי
 export async function fetchUserFavorites(userId) {
-  // [LAYER 2] שלח GET אל `${API_BASE_URL}/favorites/${userId}`
-  void userId;
-  return [];
+  const res = await fetch(`${API_BASE_URL}/favorites/${encodeURIComponent(userId)}`);
+  return parseJsonResponse(res, "Failed to load favorites");
 }
 
 // מוסיף או מסיר תמונה מהמועדפים של המשתמש המחובר (Toggle)
 export async function toggleFavorite(userId, url) {
-  // [LAYER 2] שלח POST אל `${API_BASE_URL}/favorites/toggle` עם `{ user_id: userId, url }`
-  void userId;
-  void url;
-  return null;
+  const res = await fetch(`${API_BASE_URL}/favorites/toggle`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, url }),
+  });
+  return parseJsonResponse(res, "Failed to update favorite");
 }
