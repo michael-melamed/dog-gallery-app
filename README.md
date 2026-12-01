@@ -6,7 +6,6 @@
 ## מבנה התיקיות
 - `server/` — שרת Node.js + Express + Mongoose (חבר צוות 1)
 - `client/` — אפליקציית React + Vite + React Router (חבר צוות 2 וחבר צוות 3)
-- `documap/` — מפת ארכיטקטורה (`documap.json`) ודיאגרמות Mermaid (`diagrams.md`)
 
 ## התקנה והרצה מקומית
 1. העתיקו את `server/.env.example` ל-`server/.env`.
@@ -16,5 +15,5 @@
 ## יומן התקדמות לפי שכבות (לעדכון בכל שלב)
 - [x] **שכבה 1 (Skeleton):** מבנה תיקיות, מודלים, stubs, ניתוב בסיסי ו-`STUDY_GUIDE_LAYER_1.md`.
 - [x] **שכבה 2 (Core):** התחברות/הרשמה אוטומטית, שליפת גזעים ותמונות מ-Dog CEO API, ולייק/ביטול לייק (`STUDY_GUIDE_LAYER_2.md`).
-- [ ] **שכבה 3 (Social & Profile):** עמודי `FavoritesPage`, `UsersPage`, `UserFavoritesPage`, עדכון תמונת פרופיל ועיצוב מלא.
+- [x] **שכבה 3 (Social & Profile):** עמודי `FavoritesPage`, `UsersPage`, `UserFavoritesPage`, עדכון תמונת פרופיל, עיצוב מלא ו-`STUDY_GUIDE_LAYER_3.md`.
 - [ ] **שכבה 4 (Security & Polish):** הוספת סיסמאות לאימות המשתמשים, טיפול שגיאות מורחב וליטוש סופי.

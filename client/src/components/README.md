@@ -8,4 +8,4 @@
 ## סטטוס פיתוח
 - [x] **שכבה 1:** שלד כל הקומפוננטות וה-props.
 - [x] **שכבה 2:** חיבור מלא של `Navbar`, `BreedSidebar` ו-`DogCard`.
-- [ ] **שכבה 3:** שימוש חוזר ב-`DogCard` בעמודים `FavoritesPage` ו-`UserFavoritesPage`.
+- [x] **שכבה 3:** שימוש חוזר ב-`DogCard` בעמודים `FavoritesPage` ו-`UserFavoritesPage`.

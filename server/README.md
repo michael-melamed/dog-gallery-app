@@ -13,5 +13,5 @@
 ## סטטוס פיתוח
 - [x] **שכבה 1:** הגדרת השרת, חיבור DB, מודלים מלאים ו-route stubs.
 - [x] **שכבה 2:** מימוש `POST /api/users/login`, `GET /api/favorites/:userId` ו-`POST /api/favorites/toggle`.
-- [ ] **שכבה 3:** מימוש `GET /api/users`, `GET /api/users/:id` ו-`PATCH /api/users/:id/profile-picture`.
+- [x] **שכבה 3:** מימוש `GET /api/users`, `GET /api/users/:id` ו-`PATCH /api/users/:id/profile-picture`.
 - [ ] **שכבה 4:** הוספת הצפנת סיסמאות ואימות מלא.
