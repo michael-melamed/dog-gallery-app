@@ -1,4 +1,5 @@
-# `client/src/services/` — שכבת התקשורת וה-API (חבר צוות 2)
+
+
 
 ## קבצים בתיקייה
 - `api.js` — מרכז את כתובות הבסיס (`API_BASE_URL`, `DOG_API_BASE_URL`) וכל פונקציות ה-`fetch`:

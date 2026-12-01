@@ -1,10 +1,11 @@
 /*
  * בעלים: חבר צוות 1 (Backend)
  * תפקיד הקובץ: מגדיר את נתיבי ה-API של משתמשים (התחברות/הרשמה אוטומטית, שליפת משתמשים ועדכון תמונת פרופיל).
- * קשרים: מחובר תחת /api/users בתוך server/server.js וישתמש במודל server/models/User.js.
+ * קשרים: מחובר תחת /api/users בתוך server/server.js ומשתמש במודל server/models/User.js.
  */
 
 import express from "express";
+import mongoose from "mongoose";
 import User from "../models/User.js";
 
 const router = express.Router();
@@ -40,24 +41,72 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// נתיב שליפת כל המשתמשים עבור עמוד הקהילה (/users)
-router.get("/", (req, res) => {
-  // [LAYER 2] שלוף את כל המשתמשים מתוך User.find() והחזר JSON
-  res.status(501).json({ message: "TODO [LAYER 2]: GET /api/users not implemented yet" });
+// נתיב שליפת כל המשתמשים עבור עמוד הקהילה (/users), ממוינים לפי שם משתמש
+router.get("/", async (req, res) => {
+  try {
+    // מחזירים רק את השדות הציבוריים הנדרשים (בלי לחשוף בעתיד שדות רגישים כמו passwordHash)
+    const users = await User.find()
+      .select("_id username profilePicture")
+      .sort({ username: 1 });
+    return res.status(200).json(users);
+  } catch (error) {
+    console.error("Fetch users error:", error.message);
+    return res.status(500).json({ message: "Server error while fetching users" });
+  }
 });
 
-// נתיב שליפת משתמש בודד לפי מזהה עבור עמוד הפרופיל/מועדפים של משתמש אחר (/users/:user_id)
-router.get("/:id", (req, res) => {
-  // [LAYER 2] שלוף משתמש לפי req.params.id באמצעות User.findById
-  res.status(501).json({ message: "TODO [LAYER 2]: GET /api/users/:id not implemented yet" });
+// נתיב שליפת משתמש בודד לפי מזהה עבור עמוד המועדפים של משתמש אחר (/users/:user_id)
+router.get("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // מוודאים שהמזהה הוא ObjectId תקין לפני פנייה ל-MongoDB כדי להחזיר 400 במקום 500
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid user id" });
+    }
+
+    const user = await User.findById(id).select("_id username profilePicture");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json(user);
+  } catch (error) {
+    console.error("Fetch user by id error:", error.message);
+    return res.status(500).json({ message: "Server error while fetching user" });
+  }
 });
 
 // נתיב עדכון תמונת פרופיל מתוך עמוד המועדפים ("Make profile picture")
-router.patch("/:id/profile-picture", (req, res) => {
-  // [LAYER 3] עדכן את profilePicture של המשתמש לפי req.params.id ו-req.body.profilePicture
-  res.status(501).json({
-    message: "TODO [LAYER 3]: PATCH /api/users/:id/profile-picture not implemented yet",
-  });
+router.patch("/:id/profile-picture", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const rawUrl = req.body?.profilePicture;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid user id" });
+    }
+
+    if (typeof rawUrl !== "string" || !rawUrl.trim()) {
+      return res.status(400).json({ message: "profilePicture URL is required" });
+    }
+
+    // new: true מחזיר את מסמך המשתמש לאחר העדכון כדי שנוכל לעדכן מיד את currentUser בצד הלקוח
+    const updatedUser = await User.findByIdAndUpdate(
+      id,
+      { profilePicture: rawUrl.trim() },
+      { new: true }
+    ).select("_id username profilePicture");
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json(updatedUser);
+  } catch (error) {
+    console.error("Update profile picture error:", error.message);
+    return res.status(500).json({ message: "Server error while updating profile picture" });
+  }
 });
 
 export default router;
