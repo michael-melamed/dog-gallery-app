@@ -47,23 +47,27 @@ export async function loginUser(username) {
 
 // שולף את רשימת כל המשתמשים עבור עמוד הקהילה (/users)
 export async function fetchUsers() {
-  // [LAYER 3] שלח GET אל `${API_BASE_URL}/users`
-  return [];
+  const res = await fetch(`${API_BASE_URL}/users`);
+  return parseJsonResponse(res, "Failed to load users");
 }
 
 // שולף פרטי משתמש בודד לפי מזהה עבור עמוד המועדפים של משתמש אחר (/users/:user_id)
 export async function fetchUserById(userId) {
-  // [LAYER 3] שלח GET אל `${API_BASE_URL}/users/${userId}`
-  void userId;
-  return null;
+  const res = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(userId)}`);
+  return parseJsonResponse(res, "Failed to load user details");
 }
 
 // מעדכן את תמונת הפרופיל של המשתמש המחובר ("Make profile picture")
 export async function updateProfilePicture(userId, profilePicture) {
-  // [LAYER 3] שלח PATCH אל `${API_BASE_URL}/users/${userId}/profile-picture`
-  void userId;
-  void profilePicture;
-  return null;
+  const res = await fetch(
+    `${API_BASE_URL}/users/${encodeURIComponent(userId)}/profile-picture`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profilePicture }),
+    }
+  );
+  return parseJsonResponse(res, "Failed to update profile picture");
 }
 
 // --- Backend Favorites API ---
