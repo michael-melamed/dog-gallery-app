@@ -12,7 +12,7 @@ import GalleryPage from "./pages/GalleryPage.jsx";
 import FavoritesPage from "./pages/FavoritesPage.jsx";
 import UsersPage from "./pages/UsersPage.jsx";
 import UserFavoritesPage from "./pages/UserFavoritesPage.jsx";
-import { loginUser } from "./services/api.js";
+import { loginUser, registerUser } from "./services/api.js";
 
 // מחזיקה את currentUser במקום המרכזי ביותר כדי שכל העמודים וה-Navbar יוכלו לקרוא אותו
 export default function App() {
@@ -20,12 +20,16 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
 
   // מבצע התחברות (או הרשמה אוטומטית) דרך השרת ושומר את המשתמש המוחזר ב-state
-  const handleLogin = async (username) => {
-    const user = await loginUser(username);
+  const handleLogin = async (username, password) => {
+    const user = await loginUser(username, password);
     setCurrentUser(user);
     return user;
   };
-
+  const handleRegister = async (username, password) => {
+    const user = await registerUser(username, password);
+    setCurrentUser(user);
+    return user;
+  };
   // מנתק את המשתמש המחובר על ידי איפוס currentUser ל-null
   const handleLogout = () => {
     setCurrentUser(null);
@@ -36,6 +40,7 @@ export default function App() {
       {/* התפריט העליון מוצג מעל כל הנתיבים באתר ומקבל את פונקציות ההתחברות/התנתקות */}
       <Navbar
         currentUser={currentUser}
+        onRegister={handleRegister}
         onLogin={handleLogin}
         onLogout={handleLogout}
       />
