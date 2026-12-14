@@ -10,27 +10,61 @@ import User from "../models/User.js";
 
 const router = express.Router();
 
-// נתיב התחברות והרשמה אוטומטית: מחפש משתמש לפי username ואם אינו קיים יוצר אותו במסד הנתונים
-router.post("/login", async (req, res) => {
+// נתיב הרשמה: יוצר משתמש חדש עם סיסמה מגובבת (דרך ה-pre("save") hook)
+router.post("/register", async (req, res) => {
   try {
     const rawUsername = req.body?.username;
+    const password = req.body?.password;
+
     if (typeof rawUsername !== "string" || !rawUsername.trim()) {
       return res.status(400).json({ message: "Username is required" });
+    }
+    if (typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
     }
 
     const username = rawUsername.trim();
 
-    // בודקים אם המשתמש כבר קיים כדי להתחבר אליו במקום ליצור כפילות
-    let user = await User.findOne({ username });
-    let statusCode = 200;
-
-    // אם המשתמש אינו קיים, יוצרים אותו אוטומטית (הרשמה ללא סיסמה בשלב זה)
-    if (!user) {
-      user = await User.create({ username });
-      statusCode = 201;
+    const existingUser = await User.findOne({ username });
+    if (existingUser) {
+      return res.status(409).json({ message: "Username already exists" });
     }
 
-    return res.status(statusCode).json({
+    // User.create מפעיל אוטומטית את ה-pre("save") hook ומגבב את הסיסמה
+    const user = await User.create({ username, password });
+
+    return res.status(201).json({
+      _id: user._id,
+      username: user.username,
+      profilePicture: user.profilePicture,
+    });
+  } catch (error) {
+    console.error("Register error:", error.message);
+    return res.status(500).json({ message: "Server error during registration" });
+  }
+});
+// נתיב התחברות והרשמה אוטומטית: מחפש משתמש לפי username ואם אינו קיים יוצר אותו במסד הנתונים
+router.post("/login", async (req, res) => {
+  try {
+    const rawUsername = req.body?.username;
+    const password = req.body?.password;
+
+    if (typeof rawUsername !== "string" || !rawUsername.trim()) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+    if (!password || typeof password !== "string") {
+      return res.status(400).json({ message: "Password is required" });
+    }
+
+    const username = rawUsername.trim();
+    const user = await User.findOne({ username })
+      .select('+password')
+
+    if (!user || !(await user.comparePassword(password))) {
+      return res.status(401).json({ message: "Invalid username or password" })
+    }
+
+    return res.status(200).json({
       _id: user._id,
       username: user.username,
       profilePicture: user.profilePicture,

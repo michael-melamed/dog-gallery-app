@@ -36,15 +36,23 @@ export async function fetchDogsByBreed(breed) {
 // --- Backend Users API ---
 
 // מתחבר עם שם משתמש (או יוצר משתמש חדש אוטומטית בשרת אם אינו קיים)
-export async function loginUser(username) {
+export async function loginUser(username, password) {
   const res = await fetch(`${API_BASE_URL}/users/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username }),
+    body: JSON.stringify({ username, password }),
   });
   return parseJsonResponse(res, "Login failed");
 }
 
+export async function registerUser(username, password) {
+  const res = await fetch(`${API_BASE_URL}/users/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  });
+  return parseJsonResponse(res, "Registration failed");
+}
 // שולף את רשימת כל המשתמשים עבור עמוד הקהילה (/users)
 export async function fetchUsers() {
   const res = await fetch(`${API_BASE_URL}/users`);

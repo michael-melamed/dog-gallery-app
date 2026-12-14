@@ -1,20 +1,14 @@
-/*
- * בעלים: חבר צוות 2 (Frontend Core & Gallery)
- * תפקיד הקובץ: תפריט הניווט העליון הקבוע לכל הנתיבים ואזור ההתחברות/התנתקות.
- * קשרים: מוצג בתוך App.jsx ומקבל ממנו את currentUser, onLogin ו-onLogout כ-props.
- */
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-// מציג קישורי ניווט לכל עמודי האתר ומנהל את טופס ההתחברות המקומי או כפתור ההתנתקות
-export default function Navbar({ currentUser, onLogin, onLogout }) {
-  // state מקומי עבור שדה שם המשתמש, מצב טעינה והודעת שגיאה של טופס ההתחברות
+export default function Navbar({ currentUser, onLogin, onRegister, onLogout }) {
   const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  // שולח את שם המשתמש אל onLogin ב-App.jsx ומאפס את השדה לאחר התחברות מוצלחת
   const handleSubmit = async (event) => {
     event.preventDefault();
     const trimmed = username.trim();
@@ -22,17 +16,36 @@ export default function Navbar({ currentUser, onLogin, onLogout }) {
       setError("Enter a username");
       return;
     }
+    if (!password) {
+      setError("Enter a password");
+      return;
+    }
+    if (isRegisterMode && password.length < 6) {
+      setError("The password is shorter than 6 characters");
+      return;
+    }
 
     setError("");
     setIsSubmitting(true);
     try {
-      await onLogin(trimmed);
+      if (isRegisterMode) {
+        await onRegister(trimmed, password);
+      } else {
+        await onLogin(trimmed, password);
+      }
       setUsername("");
+      setPassword("");
+      setIsOpen(false);
     } catch (err) {
-      setError(err.message || "Login failed");
+      setError(err.message || (isRegisterMode ? "Registration failed" : "Login failed"));
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const toggleMode = () => {
+    setIsRegisterMode((prev => !prev));
+    setError("");
   };
 
   return (
@@ -44,7 +57,6 @@ export default function Navbar({ currentUser, onLogin, onLogout }) {
         <Link to="/users">Users</Link>
       </nav>
 
-      {/* אזור ההתחברות: מתחלף אוטומטית בין טופס התחברות לבין ברכת שלום וכפתור התנתקות */}
       <div className="navbar-auth">
         {currentUser ? (
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -54,25 +66,71 @@ export default function Navbar({ currentUser, onLogin, onLogout }) {
             </button>
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit}
-            style={{ display: "flex", alignItems: "center", gap: "8px" }}
-          >
-            <input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={isSubmitting}
-              aria-label="Username"
-            />
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Logging in..." : "Login"}
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen((prev) => !prev);
+                setError("");
+              }}
+            >
+              {isOpen ? "Close" : "Sign In"}
             </button>
-            {error && (
-              <span style={{ color: "#fca5a5", fontSize: "0.85rem" }}>{error}</span>
+
+            {isOpen && (
+              <div className="auth-popover">
+                <div className="auth-tabs">
+                  <button
+                    type="button"
+                    className={!isRegisterMode ? "active" : ""}
+                    onClick={() => {
+                      setIsRegisterMode(false);
+                      setError("");
+                    }}
+                  >
+                    Login
+                  </button>
+                  <button
+                    type="button"
+                    className={isRegisterMode ? "active" : ""}
+                    onClick={() => {
+                      setIsRegisterMode(true);
+                      setError("");
+                    }}
+                  >
+                    Register
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="auth-form">
+                  <input
+                    type="text"
+                    placeholder="Username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    disabled={isSubmitting}
+                    aria-label="Username"
+                  />
+                  <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isSubmitting}
+                    aria-label="Password"
+                  />
+                  {error && <p className="auth-error">{error}</p>}
+                  <button type="submit" disabled={isSubmitting}>
+                    {isSubmitting
+                      ? "Please wait..."
+                      : isRegisterMode
+                        ? "Create Account"
+                        : "Login"}
+                  </button>
+                </form>
+              </div>
             )}
-          </form>
+          </>
         )}
       </div>
     </header>

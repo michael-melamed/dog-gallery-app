@@ -1,12 +1,6 @@
-/*
- * בעלים: חבר צוות 1 (Backend)
- * תפקיד הקובץ: מגדיר את הסכמה והמודל של קולקציית users (שם משתמש ותמונת פרופיל).
- * קשרים: משמש את server/routes/userRoutes.js ומקושר כ-ref מתוך server/models/Favorite.js.
- */
-
 import mongoose from "mongoose";
+import bcrypt from "bcrypt";
 
-// סכמת המשתמש שומרת שם משתמש ייחודי ותמונת פרופיל אופציונלית (ללא סיסמאות בשלב זה)
 const userSchema = new mongoose.Schema(
   {
     username: {
@@ -15,16 +9,34 @@ const userSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
+    password: {
+      type: String,
+      required: true,
+      select: false, // ברירת מחדל: לא להחזיר את שדה הסיסמה בשליפות רגילות/
+      minlength: 6,
+    },
     profilePicture: {
       type: String,
       default: "",
     },
-    // [LAYER 4] כאן נוסיף בעתיד שדה passwordHash לאחר שנרחיב לאימות עם סיסמאות
   },
   { timestamps: true }
 );
 
-// יצירת המודל המאפשר לשלוף, ליצור ולעדכן מסמכים בקולקציית users ב-MongoDB
+// רץ אוטומטית לפני כל user.save() או User.create()
+userSchema.pre("save", async function () {
+  // אם הסיסמה לא שונתה (למשל עדכון תמונת פרופיל בלבד) — לא מגבבים שוב
+  if (!this.isModified("password")) {
+    return;
+  }
+
+  const salt = await bcrypt.genSalt(12);
+  this.password = await bcrypt.hash(this.password, salt);
+});
+
+userSchema.methods.comparePassword = async function (candidatePassword) {
+  return bcrypt.compare(candidatePassword, this.password);
+};
 const User = mongoose.model("User", userSchema);
 
 export default User;
